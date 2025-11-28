@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upcoming Events</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 40px;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+    }
+
+    .card h3 {
+      color: #333;
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+    }
+
+    .card .meta {
+      color: #667eea;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .card .short {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 2px solid #f0f0f0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .modal-header h2 {
+      color: white;
+      margin: 0;
+      flex: 1;
+    }
+
+    .close-button {
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    .close-button:hover {
+      transform: scale(1.2);
+    }
+
+    .modal-body {
+      padding: 24px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .modal-body p {
+      margin-bottom: 12px;
+      line-height: 1.8;
+      color: #333;
+    }
+
+    .modal-body hr {
+      margin: 20px 0;
+      border: none;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const sampleEvents = [
+      {
+        id: 1,
+        title: "Tech Talk: Modern React",
+        date: "2025-12-01",
+        time: "10:00 AM",
+        location: "Auditorium A",
+        short: "A short intro to modern React patterns.",
+        details:
+          "In-depth session covering hooks, context, performance optimizations and testing strategies. Speaker: Jane Doe."
+      },
+      {
+        id: 2,
+        title: "Design Workshop",
+        date: "2025-12-05",
+        time: "2:00 PM",
+        location: "Room 210",
+        short: "Hands-on UI/UX activities.",
+        details:
+          "Interactive workshop focusing on wireframing, prototyping and design thinking. Bring a laptop."
+      }
+    ];
+
+    function EventCard({ event, onOpen }) {
+      return (
+        <div className="card" onClick={() => onOpen(event)} role="button" tabIndex={0}
+             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpen(event); }}>
+          <h3>{event.title}</h3>
+          <p className="meta">{event.date} · {event.time} · {event.location}</p>
+          <p className="short">{event.short}</p>
+        </div>
+      );
+    }
+
+    function EventModal({ event, onClose }) {
+      if (!event) return null;
+
+      React.useEffect(() => {
+        const orig = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => { document.body.style.overflow = orig; };
+      }, []);
+
+      return ReactDOM.createPortal(
+        <div className="modal-overlay" onMouseDown={onClose} aria-modal="true" role="dialog">
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+            <header className="modal-header">
+              <h2>{event.title}</h2>
+              <button className="close-button" onClick={onClose} aria-label="Close">✕</button>
+            </header>
+            <div className="modal-body">
+              <p><strong>Date:</strong> {event.date}</p>
+              <p><strong>Time:</strong> {event.time}</p>
+              <p><strong>Location:</strong> {event.location}</p>
+              <hr />
+              <p>{event.details}</p>
+            </div>
+            <footer className="modal-footer">
+              <button className="btn" onClick={onClose}>Close</button>
+            </footer>
+          </div>
+        </div>,
+        document.body
+      );
+    }
+
+    function EventsList({ events, onOpenEvent }) {
+      return (
+        <div className="grid">
+          {events.map(evt => (
+            <EventCard key={evt.id} event={evt} onOpen={onOpenEvent} />
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      const [selectedEvent, setSelectedEvent] = useState(null);
+
+      const openEvent = (event) => setSelectedEvent(event);
+      const closeModal = () => setSelectedEvent(null);
+
+      return (
+        <div className="app">
+          <h1>Upcoming Events</h1>
+          <EventsList events={sampleEvents} onOpenEvent={openEvent} />
+          <EventModal event={selectedEvent} onClose={closeModal} />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
